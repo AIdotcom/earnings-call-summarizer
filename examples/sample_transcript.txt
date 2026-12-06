@@ -1,0 +1,25 @@
+Northwind Robotics (fictional company) - Q3 2026 Earnings Call Transcript
+
+Operator: Good afternoon and welcome to the Northwind Robotics third quarter 2026 earnings call.
+
+Jane Doe, CEO: Thank you. We delivered a record quarter. Revenue grew 24% year over year to $412 million, ahead of our guidance range. Demand for our warehouse automation platform remains strong, and our backlog reached $1.3 billion, up 31%. We signed 18 new enterprise customers, including two of the largest grocery retailers in Europe.
+
+Jane Doe, CEO: Software and services now represent 38% of revenue, up from 29% a year ago, which is improving the quality and visibility of our earnings. We are confident in our long-term strategy.
+
+John Smith, CFO: Gross margin expanded 260 basis points to 47.5%, driven by software mix and lower component costs. Operating margin was 12.1%. Free cash flow was $58 million. We repurchased $40 million of stock during the quarter.
+
+John Smith, CFO: Turning to guidance. For the fourth quarter we expect revenue between $430 and $445 million. We are raising full-year 2026 revenue guidance to $1.62 to $1.64 billion, from $1.58 to $1.61 billion previously. We expect full-year gross margin of approximately 47%.
+
+John Smith, CFO: There are some headwinds. Supply of certain semiconductors remains tight, and we saw longer sales cycles in North America as some customers delayed capital spending decisions. Foreign exchange was a 1.5 point headwind to growth. We also face uncertainty around new tariffs on imported actuators, which could pressure margins in 2027.
+
+Analyst (Big Bank): Can you talk about the North American slowdown? Is it competition?
+
+Jane Doe, CEO: We are not losing deals to competitors. Our win rate is stable. Customers are being more cautious given interest rates, and some projects slipped into next year. We believe this is timing, not demand destruction, but we are monitoring it closely.
+
+Analyst (Other Bank): How should we think about margins next year if tariffs go through?
+
+John Smith, CFO: It is too early to give 2027 guidance. If the tariffs are implemented as proposed, the impact could be around 100 basis points of gross margin before mitigation. We are qualifying alternative suppliers in Mexico and Vietnam.
+
+Jane Doe, CEO: To sum up, we are executing well, growing our recurring revenue and investing in AI-driven picking. We are excited about the opportunity ahead.
+
+Operator: This concludes today's call.

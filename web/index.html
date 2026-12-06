@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earnings Call Summarizer</title>
+<meta name="description" content="Paste a raw earnings-call transcript and get tone, key metrics, guidance, risks and analyst concerns. Runs in your browser.">
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e4e4e0;--accent:#2563eb;--pos:#16a34a;--neg:#dc4c4c;--mid:#d39e00}
+  @media (prefers-color-scheme:dark){:root{--bg:#111214;--card:#1a1b1e;--ink:#ececec;--muted:#9a9aa0;--line:#2c2d31;--accent:#60a5fa}}
+  *{box-sizing:border-box} body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:24px 28px 8px;max-width:1300px;margin:auto} h1{margin:0 0 4px;font-size:26px} .sub{color:var(--muted);margin:0}
+  .wrap{display:grid;grid-template-columns:2fr 3fr;gap:18px;padding:16px 28px 28px;max-width:1300px;margin:auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  textarea{width:100%;height:520px;font:13px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap} button,.btn{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;flex:1} .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px} .tabs button{border:0;border-radius:0;background:none;color:var(--muted);padding:8px 12px} .tabs button.on{color:var(--accent);border-bottom:2px solid var(--accent)}
+  h2{font-size:22px;margin:0 0 6px} h3{font-size:15px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .badges{display:flex;gap:10px;margin:12px 0} .badge{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px} td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left} th{color:var(--muted);font-weight:500}
+  blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);color:var(--ink)} blockquote cite{display:block;color:var(--muted);font-size:13px;font-style:normal}
+  pre{white-space:pre-wrap;font-size:12.5px;background:var(--bg);padding:12px;border-radius:8px;overflow:auto;max-height:640px}
+  footer{color:var(--muted);font-size:12px;padding:0 28px 24px;max-width:1300px;margin:auto}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr} textarea{height:280px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎙️ Earnings Call Summarizer</h1>
+  <p class="sub">Paste a raw earnings-call transcript to get tone, key metrics, guidance, risks and analyst concerns, as a one-pager and as JSON. The prefilled call is a <b>fictional company</b>, so you can try it right away.</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <textarea id="text" spellcheck="false"></textarea>
+    <div class="row"><label class="btn">Upload .txt<input type="file" id="file" accept=".txt" hidden></label><button id="reset">Sample</button><button class="primary" id="go">Summarize</button></div>
+    <p class="note">Engine: offline keyword &amp; regex extractor, running in your browser. Your text never leaves your browser. The open-source Python version uses <b>Grok</b> in JSON mode for higher-quality summaries.</p>
+  </div>
+  <div class="card">
+    <div class="tabs"><button class="on" data-tab="page">One-pager</button><button data-tab="json">JSON</button><span style="flex:1"></span><button id="dl">Download</button></div>
+    <div id="page"></div><pre id="json" hidden></pre>
+  </div>
+</div>
+<footer>Open source: github.com/AIdotcom/earnings-call-summarizer · Not investment advice.</footer>
+<script>
+"use strict";
+const SAMPLE = "Northwind Robotics (fictional company) - Q3 2026 Earnings Call Transcript\n\nOperator: Good afternoon and welcome to the Northwind Robotics third quarter 2026 earnings call.\n\nJane Doe, CEO: Thank you. We delivered a record quarter. Revenue grew 24% year over year to $412 million, ahead of our guidance range. Demand for our warehouse automation platform remains strong, and our backlog reached $1.3 billion, up 31%. We signed 18 new enterprise customers, including two of the largest grocery retailers in Europe.\n\nJane Doe, CEO: Software and services now represent 38% of revenue, up from 29% a year ago, which is improving the quality and visibility of our earnings. We are confident in our long-term strategy.\n\nJohn Smith, CFO: Gross margin expanded 260 basis points to 47.5%, driven by software mix and lower component costs. Operating margin was 12.1%. Free cash flow was $58 million. We repurchased $40 million of stock during the quarter.\n\nJohn Smith, CFO: Turning to guidance. For the fourth quarter we expect revenue between $430 and $445 million. We are raising full-year 2026 revenue guidance to $1.62 to $1.64 billion, from $1.58 to $1.61 billion previously. We expect full-year gross margin of approximately 47%.\n\nJohn Smith, CFO: There are some headwinds. Supply of certain semiconductors remains tight, and we saw longer sales cycles in North America as some customers delayed capital spending decisions. Foreign exchange was a 1.5 point headwind to growth. We also face uncertainty around new tariffs on imported actuators, which could pressure margins in 2027.\n\nAnalyst (Big Bank): Can you talk about the North American slowdown? Is it competition?\n\nJane Doe, CEO: We are not losing deals to competitors. Our win rate is stable. Customers are being more cautious given interest rates, and some projects slipped into next year. We believe this is timing, not demand destruction, but we are monitoring it closely.\n\nAnalyst (Other Bank): How should we think about margins next year if tariffs go through?\n\nJohn Smith, CFO: It is too early to give 2027 guidance. If the tariffs are implemented as proposed, the impact could be around 100 basis points of gross margin before mitigation. We are qualifying alternative suppliers in Mexico and Vietnam.\n\nJane Doe, CEO: To sum up, we are executing well, growing our recurring revenue and investing in AI-driven picking. We are excited about the opportunity ahead.\n\nOperator: This concludes today's call.\n";
+// ───────── Extractor (port of earnings_summarizer/offline.py + schema.normalize) ─────────
+const POSITIVE=new Set(["record","strong","growth","grew","expanded","raising","raised","confident","ahead","improving","excited","beat","exceeded","stable","momentum","win"]);
+const NEGATIVE=new Set(["headwind","headwinds","tight","delayed","decline","uncertainty","pressure","slowdown","cautious","weak","lowered","risk","tariffs","slipped","losing","miss"]);
+const RISK_WORDS=["headwind","uncertain","tariff","tight","delay","pressure","risk","slowdown","cautious"];
+const GUIDE_WORDS=["guidance","we expect","outlook","full-year","full year"];
+const METRIC_NAMES=/\b(revenue|gross margin|operating margin|free cash flow|backlog|eps)\b/gi;
+const DOLLAR_RE=/\$[\d.,]+ ?(?:million|billion)?/;
+const PCT_RE=/(?<!up )(?<!grew )(?<!down )\b[\d.]+%/;
+const DOLLAR_METRICS=new Set(["revenue","free cash flow","backlog","eps"]);
+const has=(s,words)=>words.some(w=>s.toLowerCase().includes(w));
+const title=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+function partition(line){const i=line.indexOf(":");return i<0?[line,""]:[line.slice(0,i),line.slice(i+1)];}
+function sentences(text){const out=[];for(const line of text.split(/\r?\n/)){const [sp,body]=partition(line);if(!body)continue;for(const s of body.trim().split(/(?<=[.!?])\s+/))if(s)out.push([sp.trim(),s.trim()]);}return out;}
+function toneScore(text){const w=text.toLowerCase().match(/[a-z]+/g)||[];let p=0,n=0;for(const x of w){if(POSITIVE.has(x))p++;if(NEGATIVE.has(x))n++;}return p+n?(p-n)/(p+n):0;}
+function extract(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim()), head=lines[0]||"";
+  const period=head.match(/Q[1-4]\s*\d{4}/), company=head.split(/\s*[-(]/)[0].trim()||"Unknown";
+  const sents=sentences(text), mgmt=sents.filter(([sp])=>!/^(analyst|operator)/i.test(sp));
+  const metrics=[],seen=new Set();
+  for(const [,s] of mgmt){
+    if(has(s,["we expect","raising","outlook","we anticipate"]))continue;
+    for(const m of s.matchAll(METRIC_NAMES)){
+      const name=m[1].toLowerCase(), rest=s.slice(m.index+m[0].length), found=(DOLLAR_METRICS.has(name)?DOLLAR_RE:PCT_RE).exec(rest);
+      if(seen.has(name)||!found)continue; seen.add(name);
+      const chg=s.match(/(up|down|grew|expanded)[^.,]*?([\d.]+ ?(?:%|basis points))/);
+      metrics.push({name:title(name),value:found[0].trim(),change:chg?`${chg[1]} ${chg[2]}`:null});
+    }
+  }
+  const guidance=mgmt.map(x=>x[1]).filter(s=>has(s,GUIDE_WORDS)&&/\d/.test(s)&&!s.toLowerCase().includes("ahead of")&&!s.toLowerCase().includes("too early"));
+  const gl=guidance.join(" ").toLowerCase();
+  const direction=gl.includes("raising")||gl.includes("raised")?"raised":gl.includes("lower")?"lowered":gl.includes("reaffirm")||gl.includes("maintain")?"maintained":guidance.length?"initiated":"none";
+  const risks=mgmt.map(x=>x[1]).filter(s=>has(s,RISK_WORDS));
+  const concerns=text.split(/\r?\n/).map(partition).filter(([sp,b])=>sp.trim().toLowerCase().startsWith("analyst")&&b.trim()).map(([,b])=>b.trim());
+  const score=toneScore(mgmt.map(x=>x[1]).join(" "));
+  const quotes=mgmt.filter(([,s])=>s.split(/\s+/).length<=30&&has(s,["record","confident","not losing","excited"])).slice(0,3).map(([sp,s])=>({speaker:sp,quote:s}));
+  const highlights=mgmt.map(x=>x[1]).filter(s=>has(s,["record","grew","signed","expanded","repurchased"]));
+  const sc=Math.round(Math.max(-1,Math.min(1,score))*100)/100;
+  return {company,period:period?period[0]:"Unknown",headline:highlights[0]||"",
+    tone:{score:sc,label:score>0.15?"positive":score<-0.15?"negative":"neutral",rationale:"Keyword balance of positive vs negative language in management remarks."},
+    key_metrics:metrics,guidance:{direction,details:guidance},highlights:highlights.slice(0,5),risks:risks.slice(0,5),analyst_concerns:concerns,quotes};
+}
+// ───────── Rendering ─────────
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const list=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p><i>None mentioned</i></p>`;
+function render(r){
+  const toneC={positive:"var(--pos)",neutral:"var(--mid)",negative:"var(--neg)"}[r.tone.label];
+  const arrow={raised:"⬆️",lowered:"⬇️",maintained:"➡️",initiated:"🆕",none:"—"}[r.guidance.direction];
+  return `<h2>${esc(r.company)} · ${esc(r.period)} earnings call</h2><p><b>${esc(r.headline)}</b></p>
+  <div class="badges"><span class="badge">Tone: <b style="color:${toneC}">● ${r.tone.label}</b> (${r.tone.score>=0?"+":""}${r.tone.score.toFixed(2)})</span><span class="badge">Guidance: ${arrow} <b>${r.guidance.direction}</b></span></div>
+  <h3>Key metrics</h3>${r.key_metrics.length?`<table><tr><th>Metric</th><th>Value</th><th>Change</th></tr>${r.key_metrics.map(m=>`<tr><td>${esc(m.name)}</td><td><b>${esc(m.value)}</b></td><td>${esc(m.change||"")}</td></tr>`).join("")}</table>`:"<p><i>None found</i></p>"}
+  <h3>Guidance</h3>${list(r.guidance.details)}<h3>Highlights</h3>${list(r.highlights)}<h3>Risks</h3>${list(r.risks)}
+  <h3>What analysts pushed on</h3>${list(r.analyst_concerns)}
+  <h3>Quotes</h3>${r.quotes.map(q=>`<blockquote>“${esc(q.quote)}”<cite>— ${esc(q.speaker)}</cite></blockquote>`).join("")||"<p><i>None</i></p>"}`;
+}
+const $=id=>document.getElementById(id); let last=null;
+function run(){const t=$("text").value; if(t.trim().length<200){$("page").innerHTML="<p>Paste a longer transcript (at least a few paragraphs).</p>";return;}
+  last=extract(t); window.__last=last; $("page").innerHTML=render(last); $("json").textContent=JSON.stringify(last,null,2);}
+document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs [data-tab]").forEach(x=>x.classList.toggle("on",x===b));$("page").hidden=b.dataset.tab!=="page";$("json").hidden=b.dataset.tab!=="json";});
+$("go").onclick=run; $("reset").onclick=()=>{$("text").value=SAMPLE;run();};
+$("file").onchange=async e=>{const f=e.target.files[0];if(f){$("text").value=await f.text();run();}};
+$("dl").onclick=()=>{if(!last)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"}));a.download="earnings_summary.json";a.click();};
+$("text").value=SAMPLE; run();
+</script>
+</body>
+</html>
